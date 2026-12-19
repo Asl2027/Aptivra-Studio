@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS demo_quota (
+  day_key TEXT PRIMARY KEY,
+  used INTEGER NOT NULL DEFAULT 0,
+  minute_key TEXT NOT NULL,
+  minute_used INTEGER NOT NULL DEFAULT 0
+);

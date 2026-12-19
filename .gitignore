@@ -1,0 +1,11 @@
+dist/
+site.tar.gz
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.wrangler/
+
+.openai/hosting.json
