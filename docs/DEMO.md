@@ -1,6 +1,6 @@
 # Three-minute reviewer walkthrough
 
-Open [Aptivra Studio](https://aptivra-studio.aiswarya-5897.chatgpt.site).
+Open [Aptivra Studio](https://asl2027.github.io/Aptivra-Studio/).
 
 1. **Overview (20 seconds).** Explain why scores are computed from a verified answer key, while AI provides guidance.
 2. **Mock exam and practice (45 seconds).** Start a mock exam, answer a few questions, submit, and review the lowest topic. Select targeted practice. Sample attempt data is clearly marked.
