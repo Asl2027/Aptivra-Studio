@@ -189,9 +189,21 @@ async function reserveDemoQuota(env) {
     return !!reservation;
   } catch { return false; }
 }
+function allowedApiOrigin(request, env) {
+  const origin=request.headers.get("origin");
+  return !origin || origin===new URL(request.url).origin || (!!env.PORTFOLIO_ORIGIN && origin===env.PORTFOLIO_ORIGIN);
+}
+function withApiCors(request, env, response) {
+  const origin=request.headers.get("origin");
+  if (!origin || origin!==env.PORTFOLIO_ORIGIN) return response;
+  const headers=new Headers(response.headers);
+  headers.set("Access-Control-Allow-Origin",origin);
+  headers.set("Vary","Origin");
+  return new Response(response.body,{status:response.status,headers});
+}
 async function handleAI(request, env) {
   if (request.method !== "POST") return json({error:"Method not allowed"},405);
-  if (request.headers.get("origin") && request.headers.get("origin") !== new URL(request.url).origin) return json({error:"Origin not allowed"},403);
+  if (!allowedApiOrigin(request,env)) return json({error:"Origin not allowed"},403);
   const config = providerConfig(env);
   if (!config.configured) return json({error:"AI provider not configured", fallback:true},503);
   try {
@@ -252,8 +264,20 @@ async function handleAI(request, env) {
 export default {
   async fetch(request, env = {}) {
     const path = new URL(request.url).pathname;
-    if (path === "/api/status" && request.method === "GET") {const c=providerConfig(env);return json({configured:c.configured,model:c.model,provider:c.provider,...(demoLimitsEnabled(env)?{demoLimited:true,dailyLimit:DEMO_DAILY_LIMIT,minuteLimit:DEMO_MINUTE_LIMIT}:{})});}
-    if (path === "/api/ai") return handleAI(request,env);
+    if (path === "/api/status" || path === "/api/ai") {
+      if (!allowedApiOrigin(request,env)) return json({error:"Origin not allowed"},403);
+      if(request.method==="OPTIONS") {
+        const origin=request.headers.get("origin");
+        const method=request.headers.get("access-control-request-method");
+        if (!origin || origin!==env.PORTFOLIO_ORIGIN || !["GET","POST"].includes(method)) return json({error:"Preflight not permitted"},403);
+        return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"600","Vary":"Origin","Cache-Control":"no-store"}});
+      }
+      let response;
+      if(path==="/api/status" && request.method==="GET"){const c=providerConfig(env);response=json({configured:c.configured,model:c.model,provider:c.provider,...(demoLimitsEnabled(env)?{demoLimited:true,dailyLimit:DEMO_DAILY_LIMIT,minuteLimit:DEMO_MINUTE_LIMIT}:{})});}
+      else if(path==="/api/ai") response=await handleAI(request,env);
+      else response=json({error:"Method not allowed"},405);
+      return withApiCors(request,env,response);
+    }
     if (path !== "/" || !["GET","HEAD"].includes(request.method)) return new Response("Not found",{status:404});
     return new Response(request.method === "HEAD" ? null : page, { headers:{
       "content-type":"text/html; charset=utf-8", "x-content-type-options":"nosniff", "referrer-policy":"no-referrer",

@@ -23,3 +23,7 @@ Next: split the single Worker SPA into maintainable modules, formalize answer-ba
 ## Deployment portability
 
 The source export omits the original deployment identity. For a new ChatGPT Site, provision a site and D1 binding, then use its generated hosting manifest. The local build falls back to the example manifest; it is not a claim that the package can deploy to any existing project without configuration.
+
+## Public portfolio frontend
+
+`docs/index.html` is a static export of the same app. `scripts/export-pages.mjs` regenerates it with the hosted API origin. The backend approves the specific GitHub Pages browser origin via `PORTFOLIO_ORIGIN`, and the same server-side key storage, input validation and shared quota apply to API requests. The hosted API remains separate from GitHub Pages.

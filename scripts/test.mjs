@@ -63,5 +63,15 @@ assert.equal((await worker.fetch(testRequest(),{...groqConfigured,PUBLIC_DEMO:"t
 const counter=sqlite.prepare('SELECT used FROM demo_quota').get();assert.equal(counter.used,24);
 sqlite.close();
 console.log('PASS: real SQLite shared minute/day quota and fail-closed guard');
+// The designated public GitHub Pages origin can fetch JSON, with no credentials exposed.
+const pagesOrigin="https://asl2027.github.io", corsEnv={...groqConfigured,PORTFOLIO_ORIGIN:pagesOrigin};
+const preflight=await worker.fetch(new Request("https://aptivra.test/api/ai",{method:"OPTIONS",headers:{origin:pagesOrigin,"access-control-request-method":"POST","access-control-request-headers":"content-type"}}),corsEnv);
+assert.equal(preflight.status,204);assert.equal(preflight.headers.get("access-control-allow-origin"),pagesOrigin);
+const corsStatus=await worker.fetch(new Request("https://aptivra.test/api/status",{headers:{origin:pagesOrigin}}),corsEnv);
+assert.equal(corsStatus.status,200);assert.equal(corsStatus.headers.get("access-control-allow-origin"),pagesOrigin);
+const pagesAI=await worker.fetch(new Request("https://aptivra.test/api/ai",{method:"POST",headers:{origin:pagesOrigin},body:JSON.stringify({task:"feedback",payload:{text:"Exam crashes."}})}),corsEnv);
+assert.equal(pagesAI.status,200);assert.equal(pagesAI.headers.get("access-control-allow-origin"),pagesOrigin);
+const blocked=await worker.fetch(new Request("https://aptivra.test/api/ai",{method:"OPTIONS",headers:{origin:"https://example.net","access-control-request-method":"POST"}}),corsEnv);assert.equal(blocked.status,403);assert.equal(blocked.headers.get("access-control-allow-origin"),null);
+console.log("PASS: explicitly allowed Pages origin, preflight and rejected unapproved origin");
 globalThis.fetch=nativeFetch;
 console.log('PASS: route rendering, assessment submission, AI gateway fallback and mock provider validation');
