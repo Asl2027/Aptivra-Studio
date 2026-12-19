@@ -4,7 +4,7 @@
 
 ## 🚀 Live application — start here
 
-**[Launch Aptivra Studio in your browser](https://aptivra-studio.aiswarya-5897.chatgpt.site)**
+**[Launch Aptivra Studio in your browser](https://asl2027.github.io/Aptivra-Studio/)**
 
 No installation or sign-in is required. This is the public hosted demo for reviewers; use this link, not a localhost address. Live AI requests share a limited free-tier quota.
 
