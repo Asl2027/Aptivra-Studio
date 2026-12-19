@@ -2,7 +2,13 @@
 
 **Adaptive learning meets product engineering.** Aptivra connects a learner's mock exam, targeted practice, knowledge assistant, code QA and feedback backlog in one independently designed portfolio prototype.
 
-**[Open the live demo](https://aptivra-studio.aiswarya-5897.chatgpt.site)** · [Demo walkthrough](docs/DEMO.md) · [Engineering notes](docs/ENGINEERING.md)
+## 🚀 Live application — start here
+
+**[Launch Aptivra Studio in your browser](https://aptivra-studio.aiswarya-5897.chatgpt.site)**
+
+No installation or sign-in is required. This is the public hosted demo for reviewers; use this link, not a localhost address. Live AI requests share a limited free-tier quota.
+
+[Demo walkthrough](docs/DEMO.md) · [Engineering notes](docs/ENGINEERING.md)
 
 ## Why Aptivra?
 
@@ -51,7 +57,7 @@ flowchart LR
 - **Public demo guardrails:** an atomic D1/SQLite counter gates requests across visitors (24 per UTC day, 5 per UTC minute). Fail closed if the counter is unavailable.
 - **Privacy by design for the MVP:** localStorage for learning records; quota database contains only counters, not visitor IPs or content. Live requests send relevant input to the chosen provider. Avoid confidential or personal data.
 
-## Run locally
+## Developer setup — run locally (optional)
 
 Node.js 22+ (22.13+ recommended). No app dependencies need installation.
 
@@ -59,7 +65,7 @@ Node.js 22+ (22.13+ recommended). No app dependencies need installation.
 npm run dev
 ```
 
-Open the printed URL (normally http://localhost:3000). The app works in local fallback mode without an API key.
+After the server starts, open the address printed in your terminal (normally port \`3000\` on \`localhost\`). This address works only on the same computer while the development server is running. If you simply want to review the application, use the hosted demo link at the top instead. The local app works in fallback mode without an API key.
 
 To enable Groq on a trusted development machine, set these through secure environment management (see `.env.example`):
 
